@@ -4,7 +4,13 @@ import { drizzle } from "drizzle-orm/postgres-js"
 
 const connectionDatabase = process.env.DATABASE_URL
 
-const client = postgres(connectionDatabase);
+if (!connectionDatabase) {
+    throw new Error("DATABASE_URL is not configured")
+}
+const client = postgres(connectionDatabase, {
+    prepare: false,
+    max: 1
+});
 const db = drizzle(client)
 
 export default db
