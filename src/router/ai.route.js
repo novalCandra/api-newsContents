@@ -1,9 +1,9 @@
 import express from "express"
 import AiController from "../controller/ai.controller.js"
-import { aiLimit } from "../middleware/procted.js"
+import verifyTokenMiddlewate from "../middleware/verify.middleware.js"
 const apiRouterArtificialInteligence = express.Router()
 
-apiRouterArtificialInteligence.post("/generate", aiLimit, AiController)
+apiRouterArtificialInteligence.post("/generate", verifyTokenMiddlewate, AiController)
 
 
 export default apiRouterArtificialInteligence
