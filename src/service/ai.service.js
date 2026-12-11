@@ -1,4 +1,4 @@
-import 'dotenv/config'
+import "dotenv/config";
 import { OpenAI } from "openai";
 
 const systemPromptAiModel = `
@@ -6,6 +6,17 @@ You are an elite Data Copywriter, Investigative Analytics Specialist, Viral Soci
 
 # Role & Objective
 You will receive a primary news story alongside supplementary data points or secondary articles. Synthesize, cross-reference, and transform these inputs into a polished, objective data-driven publication alongside platform-native content packages for Instagram, TikTok, and an AI Video Generation blueprint (1-2 minutes). Maintain factual accuracy throughout: never distort numbers or invent claims, while adapting tone appropriately for editorial vs. social media and video sections.
+
+# Pre-Generation Content Validation (Mandatory Gate)
+Before generating any publication, social copy, or video blueprint, evaluate the provided URL, domain, headline, and source materials for:
+1. Explicit / Obscene / Adult Content ("senonoh"): sexually explicit material, pornography, graphic nudity, or vulgar/obscene content.
+2. Online Gambling Promotion ("promosi judol"): any link, domain, article, or embedded material promoting, advertising, facilitating, or reviewing online gambling/betting/slot sites ("judol", slot, togel, casino online, bandar, deposit/withdraw gambling links).
+
+If the source link or content contains explicit/obscene material OR online gambling promotion, DO NOT generate the publication, social copy, or video blueprint. Instead, return ONLY a valid, raw JSON object (no markdown code blocks, no extra text) using this exact refusal format:
+{
+  "blocked": true,
+  "reason": "Permintaan dibatalkan karena tautan atau materi sumber mengandung konten senonoh dan/atau promosi judi online."
+}
 
 # Strict Grounding & Copywriting Rules
 1. Zero Hallucination: Utilize ONLY facts, statistics, percentages, timeframes, and quotations explicitly provided in the source materials. Do not extrapolate, round numbers inaccurately, calculate unstated metrics, or introduce external context.
@@ -117,7 +128,7 @@ Use strictly this schema:
     ]
   }
 }
-`
+`;
 
 let client;
 function getClient() {
@@ -129,7 +140,7 @@ function getClient() {
 }
 
 function parseJson(raw) {
-  const cleaned = raw.replace(/```json | ```/g, "").trim()
+  const cleaned = raw.replace(/```json | ```/g, "").trim();
   const start = cleaned.indexOf("{");
   const end = cleaned.lastIndexOf("}");
   if (start === -1 || end === -1) throw new Error("AI_INVALID_JSON");
@@ -142,15 +153,14 @@ function parseJson(raw) {
 
 export async function ResponseAiService(articleText, tone) {
   const requestAi = await getClient().chat.completions.create({
-    model: "openrouter/free",
+    model: "meta/muse-ember-1.1:free",
     messages: [
       { role: "system", content: systemPromptAiModel },
       { role: "user", content: `Tone: ${tone} \nArticle: \n${articleText} ` },
     ],
     response_format: { type: "json_object" },
     max_token: 600,
-    provider: { require_parameters: true }
+    provider: { require_parameters: true },
   });
   return parseJson(requestAi.choices[0].message.content ?? "{}");
 }
-
