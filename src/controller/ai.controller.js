@@ -1,11 +1,12 @@
 // import crypto from "node:crypto"
 import { ExtractArticle } from "../service/ai.extract.js";
+import getNewsContet from "../service/ai.news.js";
 import { ResponseAiService } from "../service/ai.service.js";
 // import { buildVideoKling } from "../service/videoGenerate.ai.js";
 
 const ALLOWED_TONES = new Set(["casual", "formal", "neutral"]);
 export const jobs = new Map();
-const AiController = async (req, res) => {
+export const AiController = async (req, res) => {
     try {
         const { url, tone = "casual" } = req.body ?? {};
         if (typeof url !== "string" || url.length > 2048) return res.status(400).json({
@@ -47,4 +48,48 @@ const AiController = async (req, res) => {
     }
 }
 
-export default AiController
+export const getAllNewsController = async (req, res) => {
+
+    function parseAiArticle(rawText) {
+        if (Array.isArray(rawText)) return rawText;
+
+        const cleaned = String(rawText)
+            .replace(/^```json\s*/i, "")
+            .replace(/^```\s*/i, "")
+            .replace(/^```\s*$/i, "")
+            .trim();
+
+        const parsed = JSON.parse(cleaned);
+        return Array.isArray(parsed) ? parsed : (parsed.article || [])
+    }
+
+    const data = await getNewsContet();
+
+    const articles = parseAiArticle(data).map((item, idx) => ({
+        id: item.id || `news-${idx + 1}`,
+        category: item.category ?? null,
+        region: item.region ?? null,
+        title: item.title ?? "",
+        summary: item.summary ?? "",
+        image_url: item.image_url ?? null,
+        source_name: item.source_name ?? null,
+        source_url: item.source_url ?? null,
+        confidence: item.confidence ?? null,
+        published_at: item.published_at ?? null,
+    }));
+
+
+    try {
+
+        return res.status(200).json({
+            status: true,
+            message: "success get data",
+            data: articles
+        })
+    } catch (error) {
+        return res.status(500).json({
+            status: false,
+            message: error.message
+        })
+    }
+}
