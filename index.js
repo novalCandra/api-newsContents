@@ -11,7 +11,7 @@ const port = 3000;
 app.use(express.json());
 app.use(
   cors({
-    origin: "https://news-contents.vercel.app",
+    origin: "*",
     method: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"],
   }),
