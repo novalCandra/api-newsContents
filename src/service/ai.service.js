@@ -104,29 +104,7 @@ Use strictly this schema:
   "readingTime": "string",
   "pageCount": "string",
   "summary": "string, max 35 words",
-  "keyPoints": ["string", "string", "string", "string"],
-  "instagram": {
-    "carouselSlides": ["string", "string", "string", "string", "string"],
-    "caption": "string"
-  },
-  "tiktok": {
-    "hook": "string",
-    "script": "string",
-    "caption": "string"
-  },
-  "videoGeneration": {
-    "targetDuration": "60-120 detik (1-2 menit)",
-    "overallStylePrompt": "string",
-    "voiceoverScript": "string",
-    "scenes": [
-      {
-        "timestamp": "string",
-        "visualPrompt": "string",
-        "textOverlay": "string",
-        "narrationSegment": "string"
-      }
-    ]
-  }
+  "keyPoints": ["string", "string", "string", "string"]
 }
 `;
 
